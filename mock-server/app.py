@@ -28,4 +28,5 @@ def get_customers():
     })
 
 if __name__ == '__main__':
+    print(f"Starting Mock Server on 0.0.0.0:5000...")
     app.run(host='0.0.0.0', port=5000)

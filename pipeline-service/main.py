@@ -10,7 +10,12 @@ from typing import List
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     # Initialize DB (creates tables)
-    await init_db()
+    print("Initializing Database...")
+    try:
+        await init_db()
+        print("Database initialized successfully.")
+    except Exception as e:
+        print(f"DATABASE INITIALIZATION ERROR: {e}")
     yield
 
 app = FastAPI(lifespan=lifespan)

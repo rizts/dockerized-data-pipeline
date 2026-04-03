@@ -38,17 +38,38 @@ The services are configured via environment variables in `docker-compose.yml`:
 
 ### Using Docker (Recommended)
 
-1. **Start the services:**
+To start all services automatically with environment setup and port detection:
+
+1. **Run the startup script:**
    ```bash
-   docker-compose up --build -d
+   ./run.sh
    ```
 
-2. **Wait for deep-healthcheck:**
-   The `pipeline-service` will wait for the PostgreSQL database to be healthy before starting.
+   This script will:
+   - Create a `.env` file from `.env.example` if missing.
+   - Automatically detect port conflicts (e.g., if PostgreSQL is already on 5432) and switch to an available port.
+   - Start the services using `docker compose`.
 
-3. **Verify the services:**
-   - **Mock Server (Flask):** `http://localhost:5000/api/customers?page=1&limit=5`
-   - **Pipeline Service (FastAPI):** `http://localhost:8000/api/customers?page=1&limit=5`
+2. **Verify the services:**
+   - **Mock Server (Flask):** `http://localhost:5000/api/customers`
+   - **Pipeline Service (FastAPI):** `http://localhost:8000/api/customers`
+   *(Note: URLs may change if ports were reassigned. Check script output.)*
+
+### Manual Docker Setup
+If you prefer manual control:
+
+1. **Setup environment:**
+   ```bash
+   cp .env.example .env
+   ```
+
+2. **Start the services:**
+   ```bash
+   docker compose up --build -d
+   ```
+
+3. **Wait for healthcheck:**
+   The `pipeline-service` will wait for the PostgreSQL database to be healthy before starting.
 
 ### Running Locally (Development)
 
@@ -102,7 +123,25 @@ PYTHONPATH=. pytest tests/test_main.py
 
 ### Mock Server (Flask)
 - `GET /api/customers?page=X&limit=Y`: Returns raw paginated customer data.
+  - *Default URL:* `http://localhost:5000/api/customers` (May change if port 5000 is in use)
 
 ### Pipeline Service (FastAPI)
 - `POST /api/ingest`: Fetches data from Mock Server and saves to DB.
+  - *Default URL:* `http://localhost:8000/api/ingest`
 - `GET /api/customers?page=X&limit=Y`: Returns managed paginated data from DB.
+  - *Default URL:* `http://localhost:8000/api/customers`
+
+> [!NOTE]
+> If you used `./run.sh`, check the script output for the exact URLs as ports may have been automatically reassigned to avoid conflicts.
+
+## Project Verification
+
+If you cannot access the services, check their status and logs:
+
+```bash
+# Check if containers are running
+docker compose ps
+
+# View logs for any errors
+docker compose logs
+```
